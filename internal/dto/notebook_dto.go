@@ -8,7 +8,7 @@ import (
 
 type CreateNotebookRequest struct {
 	Name     string     `json:"name" validate:"required"`
-	ParentID *uuid.UUID `json:"parent_id"`
+	ParentId *uuid.UUID `json:"parent_id"`
 }
 
 type CreateNotebookResponse struct {
@@ -18,7 +18,7 @@ type CreateNotebookResponse struct {
 type ShowNotebookResponse struct {
 	Id        uuid.UUID  `json:"id"`
 	Name      string     `json:"name"`
-	ParentID  *uuid.UUID `json:"parent_id"`
+	ParentId  *uuid.UUID `json:"parent_id"`
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt *time.Time `json:"updated_at"`
 }

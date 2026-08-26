@@ -9,7 +9,7 @@ import (
 type Notebook struct {
 	Id        uuid.UUID
 	Name      string
-	ParentID  *uuid.UUID
+	ParentId  *uuid.UUID
 	CreatedAt time.Time
 	UpdatedAt *time.Time
 	DeletedAt *time.Time
