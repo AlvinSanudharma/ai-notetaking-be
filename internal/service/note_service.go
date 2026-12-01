@@ -12,6 +12,7 @@ import (
 
 type INoteService interface {
 	Create(ctx context.Context, req *dto.CreateNoteRequest) (*dto.CreateNoteResponse, error)
+	Show(ctx context.Context, id uuid.UUID) (*dto.ShowNoteResponse, error)
 }
 
 type noteService struct {
@@ -41,4 +42,21 @@ func (c *noteService) Create(ctx context.Context, req *dto.CreateNoteRequest) (*
 	return &dto.CreateNoteResponse{
 		Id: note.Id,
 	}, nil
+}
+
+func (c *noteService) Show(ctx context.Context, id uuid.UUID) (*dto.ShowNoteResponse, error) {
+	note, err := c.noteRepository.GetById(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	res := &dto.ShowNoteResponse{
+		Id:         note.Id,
+		Title:      note.Title,
+		Content:    note.Content,
+		NotebookId: note.NotebookId,
+		CreatedAt:  note.CreatedAt,
+	}
+
+	return res, nil
 }

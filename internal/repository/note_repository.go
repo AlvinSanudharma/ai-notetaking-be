@@ -2,15 +2,19 @@ package repository
 
 import (
 	"ai-notetaking-be/internal/entity"
+	"ai-notetaking-be/internal/pkg/serverutils"
 	"ai-notetaking-be/pkg/database"
 	"context"
 
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type INoteRepository interface {
 	UsingTx(ctx context.Context, tx database.DatabaseQueryer) INoteRepository
 	Create(ctx context.Context, note *entity.Note) error
+	GetById(ctx context.Context, id uuid.UUID) (*entity.Note, error)
 }
 
 type noteRepository struct {
@@ -41,6 +45,32 @@ func (n *noteRepository) Create(ctx context.Context, note *entity.Note) error {
 	}
 
 	return nil
+}
+
+func (n *noteRepository) GetById(ctx context.Context, id uuid.UUID) (*entity.Note, error) {
+	row := n.db.QueryRow(
+		ctx,
+		"SELECT id, title, content, notebook_id, created_at, updated_at FROM note WHERE id = $1 AND is_deleted = false",
+		id,
+	)
+
+	var note entity.Note
+	error := row.Scan(
+		&note.Id,
+		&note.Title,
+		&note.Content,
+		&note.NotebookId,
+		&note.CreatedAt,
+		&note.UpdatedAt,
+	)
+	if error != nil {
+		if error == pgx.ErrNoRows {
+			return nil, serverutils.ErrNotFound
+		}
+		return nil, error
+	}
+
+	return &note, nil
 }
 
 func NewNoteRepository(db *pgxpool.Pool) INoteRepository {
