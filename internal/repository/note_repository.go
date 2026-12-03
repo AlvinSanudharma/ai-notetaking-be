@@ -5,6 +5,7 @@ import (
 	"ai-notetaking-be/internal/pkg/serverutils"
 	"ai-notetaking-be/pkg/database"
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -16,6 +17,7 @@ type INoteRepository interface {
 	Create(ctx context.Context, note *entity.Note) error
 	GetById(ctx context.Context, id uuid.UUID) (*entity.Note, error)
 	Update(ctx context.Context, note *entity.Note) error
+	Delete(ctx context.Context, id uuid.UUID) error
 }
 
 type noteRepository struct {
@@ -85,6 +87,22 @@ UPDATE note SET title = $1, content = $2, notebook_id = $3, updated_at = $4 WHER
 		note.NotebookId,
 		note.UpdatedAt,
 		note.Id,
+	)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (n *noteRepository) Delete(ctx context.Context, id uuid.UUID) error {
+	_, err := n.db.Exec(
+		ctx,
+		`
+UPDATE note SET is_deleted = true, deleted_at = $1 WHERE id = $2
+		`,
+		time.Now(),
+		id,
 	)
 	if err != nil {
 		return err
