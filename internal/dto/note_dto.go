@@ -31,6 +31,15 @@ type UpdateNoteRequest struct {
 	Content string `json:"content"`
 }
 
+type MoveNoteRequest struct {
+	Id         uuid.UUID
+	NotebookId uuid.UUID `json:"notebook_id" validate:"required"`
+}
+
+type MoveNoteResponse struct {
+	Id uuid.UUID `json:"id"`
+}
+
 type UpdateNoteResponse struct {
 	Id uuid.UUID `json:"id"`
 }
